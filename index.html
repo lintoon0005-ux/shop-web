@@ -103,6 +103,7 @@
   .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
   .input-group { display: flex; gap: 6px; align-items: center; }
   .input-group input { flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: 8px; }
+  .qty-input { width: 72px; padding: 6px; border: 1px solid var(--border); border-radius: 6px; text-align: center; }
 
   /* Scanner Modal */
   #scanner-modal {
@@ -145,7 +146,7 @@
   <header>
     <div>
       <h1>ร้านซื้อขายเครื่องใช้ไฟฟ้ามือสอง</h1>
-      <div class="sub">เวอร์ชัน HTML รันได้ทั้งคอมและมือถือ • สแกนบาร์โค้ดด้วยกล้อง / เครื่องสแกน USB</div>
+      <div class="sub">เวอร์ชัน HTML รันได้ทั้งคอมและมือถือ • รองรับจำนวนสต๊อก • สแกนบาร์โค้ด</div>
     </div>
     <div class="header-right">
       <span id="login-user-label">ผู้ใช้: admin</span>
@@ -169,7 +170,7 @@
       <div class="card">
         <h3>ภาพรวมร้านวันนี้</h3>
         <div class="grid-4">
-          <div class="stat-box"><div class="label">สินค้าพร้อมขาย</div><div class="val" id="stat-stock">0 ชิ้น</div></div>
+          <div class="stat-box"><div class="label">จำนวนสินค้าพร้อมขายรวม</div><div class="val" id="stat-stock">0 ชิ้น</div></div>
           <div class="stat-box"><div class="label">ยอดขายวันนี้</div><div class="val" id="stat-sales">0.00 บาท</div></div>
           <div class="stat-box"><div class="label">กำไรขั้นต้นวันนี้</div><div class="val" id="stat-profit">0.00 บาท</div></div>
           <div class="stat-box"><div class="label">ยอดรับซื้อวันนี้</div><div class="val" id="stat-buys">0.00 บาท</div></div>
@@ -178,10 +179,10 @@
       <div class="card">
         <h3>วิธีใช้งานบนคอมและมือถือ</h3>
         <ul style="line-height:1.8; margin:0; padding-left:20px; font-size:14px;">
-          <li><b>รันไฟล์นี้ได้ทันที:</b> เปิดไฟล์ <code>shop_web.html</code> ด้วย Chrome/Edge (เก็บข้อมูลไว้ในเบราว์เซอร์อัตโนมัติด้วย IndexedDB/localStorage)</li>
-          <li><b>ใช้มือถือช่วยกรอก/สแกนบาร์โค้ด:</b> กดปุ่ม <b>“📷 สแกนด้วยกล้อง”</b> ในหน้าหลังร้าน รับซื้อ หรือขายสินค้าได้ทันที</li>
-          <li><b>ย้ายข้อมูลระหว่างมือถือกับคอม:</b> ไปที่แท็บ <b>“รายงาน/สำรองข้อมูล”</b> → กด <b>“ส่งออกไฟล์สำรอง (.json)”</b> แล้วนำไฟล์นั้นไปกด <b>“นำเข้าไฟล์สำรอง (.json)”</b> ในอีกเครื่องได้</li>
-          <li><b>การพิมพ์ใบเสร็จ/ใบรับซื้อ:</b> กดบันทึกแล้วหน้าต่างใบเสร็จจะเด้งขึ้นมาพร้อมปุ่มสั่งพิมพ์</li>
+          <li><b>รองรับจำนวน (ชิ้น) ครบทั้งระบบ:</b> เพิ่มจำนวนในหน้าหลังร้าน รับซื้อสินค้า และระบุจำนวนที่ขายในตะกร้าได้ ระบบจะตัดสต๊อกให้อัตโนมัติ</li>
+          <li><b>ใช้มือถือช่วยกรอก/สแกนบาร์โค้ด:</b> กดปุ่ม <b>“📷 สแกน”</b> ในหน้าหลังร้าน รับซื้อ คลัง หรือขายสินค้าได้ทันที</li>
+          <li><b>ย้ายข้อมูลระหว่างมือถือกับคอม:</b> ไปที่แท็บ <b>“รายงาน/สำรองข้อมูล”</b> → กด <b>“สำรองข้อมูลทั้งหมด (.json)”</b> แล้วนำไปกด <b>“นำเข้าไฟล์สำรอง (.json)”</b> ในอีกเครื่องได้</li>
+          <li><b>การพิมพ์ใบเสร็จ/ใบรับซื้อ:</b> กดบันทึกแล้วหน้าต่างใบเสร็จจะเด้งขึ้นมาพร้อมจำนวนและยอดรวม</li>
         </ul>
       </div>
     </section>
@@ -195,8 +196,9 @@
           <div class="form-group"><label>ชื่อสินค้า *</label><input id="adm-name"></div>
           <div class="form-group"><label>ประเภท / ยี่ห้อ</label><input id="adm-category"></div>
           <div class="form-group"><label>สภาพสินค้า</label><input id="adm-condition"></div>
-          <div class="form-group"><label>ราคาซื้อ / ต้นทุน (บาท) *</label><input id="adm-buy" type="number" step="0.01"></div>
-          <div class="form-group"><label>ราคาขาย (บาท) *</label><input id="adm-sell" type="number" step="0.01"></div>
+          <div class="form-group"><label>ราคาซื้อ / ต้นทุน (ต่อชิ้น) *</label><input id="adm-buy" type="number" step="0.01"></div>
+          <div class="form-group"><label>ราคาขาย (ต่อชิ้น) *</label><input id="adm-sell" type="number" step="0.01"></div>
+          <div class="form-group"><label>จำนวนในสต๊อก (ชิ้น) *</label><input id="adm-qty" type="number" min="0" step="1" value="1"></div>
           <div class="form-group">
             <label>บาร์โค้ด / QR</label>
             <div class="input-group">
@@ -225,7 +227,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>ประเภท/ยี่ห้อ</th><th>ราคาซื้อ/ทุน</th><th>ราคาขาย</th><th>สถานะ</th><th>เลือก</th></tr>
+              <tr><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>ประเภท/ยี่ห้อ</th><th>ราคาซื้อ/ทุน</th><th>ราคาขาย</th><th>คงเหลือ (ชิ้น)</th><th>สถานะ</th><th>เลือก</th></tr>
             </thead>
             <tbody id="adm-tbody"></tbody>
           </table>
@@ -242,8 +244,9 @@
           <div class="form-group"><label>ชื่อสินค้า *</label><input id="buy-name"></div>
           <div class="form-group"><label>ประเภท / ยี่ห้อ</label><input id="buy-category"></div>
           <div class="form-group"><label>สภาพสินค้า</label><input id="buy-condition"></div>
-          <div class="form-group"><label>ราคาที่รับซื้อ *</label><input id="buy-price" type="number" step="0.01"></div>
-          <div class="form-group"><label>ราคาขายตั้งไว้</label><input id="buy-sell" type="number" step="0.01"></div>
+          <div class="form-group"><label>ราคาที่รับซื้อ (ต่อชิ้น) *</label><input id="buy-price" type="number" step="0.01"></div>
+          <div class="form-group"><label>ราคาขายตั้งไว้ (ต่อชิ้น)</label><input id="buy-sell" type="number" step="0.01"></div>
+          <div class="form-group"><label>จำนวนที่รับซื้อ (ชิ้น) *</label><input id="buy-qty" type="number" min="1" step="1" value="1"></div>
           <div class="form-group">
             <label>บาร์โค้ด / QR</label>
             <div class="input-group">
@@ -257,7 +260,7 @@
         </div>
         <div class="row-actions">
           <button class="btn btn-ok" onclick="savePurchase()">บันทึกรับซื้อและพิมพ์ใบรับซื้อ</button>
-          <span class="note">รองรับทั้งเครื่องสแกน USB และกล้องมือถือ</span>
+          <span class="note">รองรับทั้งเครื่องสแกน USB และกล้องมือถือ • หากกรอกรหัสสินค้าเดิมจะบวกจำนวนเข้าสต๊อกให้อัตโนมัติ</span>
         </div>
       </div>
     </section>
@@ -275,7 +278,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>รหัส</th><th>สินค้า</th><th>ประเภท/ยี่ห้อ</th><th>สภาพ</th><th>ทุน</th><th>ราคาขาย</th><th>สถานะ</th><th>บาร์โค้ด</th></tr>
+              <tr><th>รหัส</th><th>สินค้า</th><th>ประเภท/ยี่ห้อ</th><th>สภาพ</th><th>ทุน</th><th>ราคาขาย</th><th>คงเหลือ (ชิ้น)</th><th>สถานะ</th><th>บาร์โค้ด</th></tr>
             </thead>
             <tbody id="stock-tbody"></tbody>
           </table>
@@ -292,6 +295,7 @@
             <label>สแกนหรือกรอกรหัสสินค้า / บาร์โค้ด</label>
             <div class="input-group">
               <input id="scan-input" placeholder="ยิงบาร์โค้ดแล้วกด Enter หรือกดปุ่มกล้อง" onkeydown="if(event.key==='Enter') addToCart()">
+              <input id="scan-qty" type="number" min="1" step="1" value="1" title="จำนวน" style="max-width:80px; text-align:center;">
               <button class="btn btn-sm" type="button" onclick="openScanner('scan-input', false, addToCart)">📷 สแกน</button>
               <button class="btn btn-sm btn-ok" type="button" onclick="addToCart()">+ เพิ่ม</button>
             </div>
@@ -304,7 +308,7 @@
         <div class="table-wrap" style="margin-top:10px;">
           <table>
             <thead>
-              <tr><th>รหัส</th><th>สินค้า</th><th>ทุน</th><th>ราคาขาย</th><th>กำไร</th><th>ลบ</th></tr>
+              <tr><th>รหัส</th><th>สินค้า</th><th>ราคา/ชิ้น</th><th>จำนวน (ชิ้น)</th><th>รวมเงิน</th><th>กำไร</th><th>ลบ</th></tr>
             </thead>
             <tbody id="cart-tbody"></tbody>
           </table>
@@ -364,7 +368,7 @@
         <h3>ประวัติการขายล่าสุด (พิมพ์ใบเสร็จซ้ำได้)</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>เลขที่ใบเสร็จ</th><th>วันที่</th><th>ลูกค้า</th><th>ยอดรวม</th><th>รับเงิน</th><th>ทอน</th><th>พิมพ์</th></tr></thead>
+            <thead><tr><th>เลขที่ใบเสร็จ</th><th>วันที่</th><th>ลูกค้า</th><th>จำนวนรวม</th><th>ยอดรวม</th><th>รับเงิน</th><th>ทอน</th><th>พิมพ์</th></tr></thead>
             <tbody id="sales-history-tbody"></tbody>
           </table>
         </div>
@@ -405,12 +409,26 @@ function esc(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 
+function getQty(p) {
+  if (typeof p.qty === "number" && !isNaN(p.qty)) return p.qty;
+  return p.status === "ขายแล้ว" ? 0 : 1;
+}
+
 function loadDB() {
   const raw = localStorage.getItem(DB_KEY);
   if (raw) {
-    try { return JSON.parse(raw); } catch(e) {}
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.products)) {
+        parsed.products.forEach(p => {
+          if (typeof p.qty !== "number") p.qty = (p.status === "ขายแล้ว" ? 0 : 1);
+        });
+      }
+      if (!Array.isArray(parsed.purchases)) parsed.purchases = [];
+      return parsed;
+    } catch(e) {}
   }
-  return { users: [], customers: [], products: [], sales: [], seq: { user:0, customer:0, product:0, sale:0 } };
+  return { users: [], customers: [], products: [], sales: [], purchases: [], seq: { user:0, customer:0, product:0, sale:0, purchase:0 } };
 }
 function saveDB(db) {
   localStorage.setItem(DB_KEY, JSON.stringify(db));
@@ -516,6 +534,7 @@ function clearAdminForm() {
   ["adm-code","adm-name","adm-category","adm-condition","adm-buy","adm-sell","adm-barcode"].forEach(id => {
     document.getElementById(id).value = "";
   });
+  document.getElementById("adm-qty").value = "1";
   document.getElementById("adm-image").value = "";
 }
 
@@ -526,9 +545,10 @@ async function saveAdminProduct(mode) {
   const condition = document.getElementById("adm-condition").value.trim();
   const buy = parseFloat(document.getElementById("adm-buy").value);
   const sell = parseFloat(document.getElementById("adm-sell").value);
+  const qty = parseInt(document.getElementById("adm-qty").value, 10);
   const barcode = document.getElementById("adm-barcode").value.trim();
-  if (!name || isNaN(buy) || isNaN(sell) || buy < 0 || sell < 0) {
-    alert("กรุณากรอกชื่อสินค้า ราคาซื้อ และราคาขายให้ถูกต้อง"); return;
+  if (!name || isNaN(buy) || isNaN(sell) || buy < 0 || sell < 0 || isNaN(qty) || qty < 0) {
+    alert("กรุณากรอกชื่อสินค้า ราคาซื้อ ราคาขาย และจำนวนให้ถูกต้อง"); return;
   }
   const imgData = await readImageAsDataURL(document.getElementById("adm-image"));
 
@@ -538,13 +558,13 @@ async function saveAdminProduct(mode) {
     db.seq.product += 1;
     db.products.push({
       id: db.seq.product, code, name, category, condition_text: condition,
-      buy_price: buy, sell_price: sell, status: "พร้อมขาย",
+      buy_price: buy, sell_price: sell, qty, status: qty > 0 ? "พร้อมขาย" : "ขายแล้ว",
       image_path: imgData, barcode, customer_id: null, created_at: nowText(), sold_at: ""
     });
     saveDB(db);
     clearAdminForm();
     refreshAll();
-    alert("เพิ่มสินค้าเข้าสต๊อกแล้ว รหัส: " + code);
+    alert(`เพิ่มสินค้าเข้าสต๊อกแล้ว รหัส: ${code} จำนวน ${qty} ชิ้น`);
   } else {
     if (!adminSelectedId) { alert("กรุณาเลือกสินค้าจากตารางด้านล่างก่อนแก้ไข"); return; }
     const p = db.products.find(x => x.id === adminSelectedId);
@@ -552,7 +572,8 @@ async function saveAdminProduct(mode) {
     const newCode = codeInput || p.code;
     if (db.products.some(x => x.code === newCode && x.id !== p.id)) { alert("รหัสสินค้าซ้ำ"); return; }
     p.code = newCode; p.name = name; p.category = category; p.condition_text = condition;
-    p.buy_price = buy; p.sell_price = sell; p.barcode = barcode;
+    p.buy_price = buy; p.sell_price = sell; p.qty = qty; p.barcode = barcode;
+    p.status = qty > 0 ? "พร้อมขาย" : "ขายแล้ว";
     if (imgData) p.image_path = imgData;
     saveDB(db);
     refreshAll();
@@ -570,6 +591,7 @@ function selectAdminProduct(id) {
   document.getElementById("adm-condition").value = p.condition_text || "";
   document.getElementById("adm-buy").value = p.buy_price;
   document.getElementById("adm-sell").value = p.sell_price;
+  document.getElementById("adm-qty").value = getQty(p);
   document.getElementById("adm-barcode").value = p.barcode || "";
 }
 
@@ -587,28 +609,35 @@ function renderAdminTable() {
   const rows = db.products.filter(p =>
     p.code.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || (p.barcode||"").toLowerCase().includes(q)
   ).slice().reverse();
-  document.getElementById("adm-tbody").innerHTML = rows.map(p => `
+  document.getElementById("adm-tbody").innerHTML = rows.map(p => {
+    const qty = getQty(p);
+    return `
     <tr>
       <td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.category||"-")}</td>
       <td>${money(p.buy_price)}</td><td>${money(p.sell_price)}</td>
-      <td><span class="badge ${p.status==='พร้อมขาย'?'badge-ready':'badge-sold'}">${esc(p.status)}</span></td>
+      <td style="text-align:center; font-weight:bold;">${qty.toLocaleString("th-TH")}</td>
+      <td><span class="badge ${qty>0?'badge-ready':'badge-sold'}">${qty>0?'พร้อมขาย':'หมด/ขายแล้ว'}</span></td>
       <td><button class="btn btn-sm btn-secondary" onclick="selectAdminProduct(${p.id})">แก้ไข</button></td>
-    </tr>`).join("");
+    </tr>`;
+  }).join("");
 }
 
 /* ---------- Purchase ---------- */
 async function savePurchase() {
-  const code = document.getElementById("buy-code").value.trim() || ("IT" + Date.now().toString().slice(-10));
+  const codeInput = document.getElementById("buy-code").value.trim();
+  const code = codeInput || ("IT" + Date.now().toString().slice(-10));
   const name = document.getElementById("buy-name").value.trim();
   const category = document.getElementById("buy-category").value.trim();
   const condition = document.getElementById("buy-condition").value.trim();
   const buy = parseFloat(document.getElementById("buy-price").value);
   const sell = parseFloat(document.getElementById("buy-sell").value || "0");
+  const qty = parseInt(document.getElementById("buy-qty").value || "1", 10);
   const barcode = document.getElementById("buy-barcode").value.trim();
   const seller = document.getElementById("buy-seller").value.trim();
   const phone = document.getElementById("buy-phone").value.trim();
-  if (!name || isNaN(buy) || buy < 0) { alert("กรุณากรอกชื่อสินค้าและราคาที่รับซื้อ"); return; }
-  if (db.products.some(p => p.code === code)) { alert("รหัสสินค้าซ้ำ"); return; }
+  if (!name || isNaN(buy) || buy < 0 || isNaN(qty) || qty <= 0) {
+    alert("กรุณากรอกชื่อสินค้า ราคาที่รับซื้อ และจำนวนที่รับซื้อให้ถูกต้อง"); return;
+  }
 
   let customerId = null;
   if (seller) {
@@ -621,24 +650,43 @@ async function savePurchase() {
     customerId = cust.id;
   }
   const imgData = await readImageAsDataURL(document.getElementById("buy-image"));
-  db.seq.product += 1;
-  db.products.push({
-    id: db.seq.product, code, name, category, condition_text: condition,
-    buy_price: buy, sell_price: isNaN(sell)?0:sell, status: "พร้อมขาย",
-    image_path: imgData, barcode, customer_id: customerId, created_at: nowText(), sold_at: ""
+  const existing = db.products.find(p => p.code === code);
+  if (existing) {
+    existing.qty = getQty(existing) + qty;
+    existing.buy_price = buy;
+    if (!isNaN(sell) && sell > 0) existing.sell_price = sell;
+    if (imgData) existing.image_path = imgData;
+    existing.status = existing.qty > 0 ? "พร้อมขาย" : "ขายแล้ว";
+  } else {
+    db.seq.product += 1;
+    db.products.push({
+      id: db.seq.product, code, name, category, condition_text: condition,
+      buy_price: buy, sell_price: isNaN(sell)?0:sell, qty, status: "พร้อมขาย",
+      image_path: imgData, barcode, customer_id: customerId, created_at: nowText(), sold_at: ""
+    });
+  }
+  if (!db.purchases) db.purchases = [];
+  db.seq.purchase = (db.seq.purchase || 0) + 1;
+  db.purchases.push({
+    id: db.seq.purchase, code, name, buy_price: buy, qty, total: buy * qty,
+    seller, phone, created_at: nowText()
   });
+
   saveDB(db);
-  printPurchaseReceipt({ code, name, category, condition, buy, sell: isNaN(sell)?0:sell, barcode, seller, phone });
+  printPurchaseReceipt({ code, name, category, condition, buy, sell: isNaN(sell)?0:sell, qty, barcode, seller, phone });
   ["buy-code","buy-name","buy-category","buy-condition","buy-price","buy-sell","buy-barcode","buy-seller","buy-phone"].forEach(id => {
     document.getElementById(id).value = "";
   });
+  document.getElementById("buy-qty").value = "1";
   document.getElementById("buy-image").value = "";
   refreshAll();
 }
 
 function printPurchaseReceipt(p) {
   const po = "PO" + Date.now().toString().slice(-10);
-  const w = window.open("", "_blank", "width=420,height=620");
+  const qty = p.qty || 1;
+  const total = p.buy * qty;
+  const w = window.open("", "_blank", "width=420,height=640");
   if (!w) { alert("เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาต Pop-up"); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${po}</title>
   <style>body{font-family:Tahoma,sans-serif;width:80mm;margin:8mm auto;color:#111}h2,p{text-align:center;margin:4px 0}table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:5px 2px;border-bottom:1px dashed #aaa}td:last-child{text-align:right}.sum{text-align:right;margin-top:12px;font-weight:bold}@media print{button{display:none}}</style>
@@ -650,8 +698,10 @@ function printPurchaseReceipt(p) {
     <tr><td>ประเภท/ยี่ห้อ</td><td>${esc(p.category||"-")}</td></tr>
     <tr><td>สภาพ</td><td>${esc(p.condition||"-")}</td></tr>
     <tr><td>บาร์โค้ด</td><td>${esc(p.barcode||"-")}</td></tr>
+    <tr><td>ราคาต่อชิ้น</td><td>${money(p.buy)} บาท</td></tr>
+    <tr><td>จำนวน</td><td>${qty.toLocaleString("th-TH")} ชิ้น</td></tr>
   </table>
-  <div class="sum">ยอดรับซื้อ: ${money(p.buy)} บาท</div>
+  <div class="sum">ยอดรับซื้อรวม: ${money(total)} บาท</div>
   <button onclick="window.print()" style="width:100%;padding:8px;margin-top:14px;">พิมพ์ใบรับซื้อ</button></body></html>`);
   w.document.close();
 }
@@ -662,25 +712,57 @@ function renderStockTable() {
   const rows = db.products.filter(p =>
     p.code.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || (p.barcode||"").toLowerCase().includes(q)
   ).slice().reverse();
-  document.getElementById("stock-tbody").innerHTML = rows.map(p => `
+  document.getElementById("stock-tbody").innerHTML = rows.map(p => {
+    const qty = getQty(p);
+    return `
     <tr>
       <td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.category||"-")}</td>
       <td>${esc(p.condition_text||"-")}</td><td>${money(p.buy_price)}</td><td>${money(p.sell_price)}</td>
-      <td><span class="badge ${p.status==='พร้อมขาย'?'badge-ready':'badge-sold'}">${esc(p.status)}</span></td>
+      <td style="text-align:center; font-weight:bold;">${qty.toLocaleString("th-TH")}</td>
+      <td><span class="badge ${qty>0?'badge-ready':'badge-sold'}">${qty>0?'พร้อมขาย':'หมด/ขายแล้ว'}</span></td>
       <td>${esc(p.barcode||"-")}</td>
-    </tr>`).join("");
+    </tr>`;
+  }).join("");
 }
 
 /* ---------- Sales ---------- */
 function addToCart() {
   const code = document.getElementById("scan-input").value.trim();
+  const addQty = Math.max(1, parseInt(document.getElementById("scan-qty").value || "1", 10));
   if (!code) return;
-  const p = db.products.find(x => (x.code === code || x.barcode === code) && x.status === "พร้อมขาย");
+  const p = db.products.find(x => (x.code === code || x.barcode === code) && getQty(x) > 0);
   document.getElementById("scan-input").value = "";
+  document.getElementById("scan-qty").value = "1";
   if (!p) { alert("ไม่พบสินค้าพร้อมขายจากรหัส/บาร์โค้ดนี้"); return; }
-  if (cart.some(c => c.id === p.id)) { alert("สินค้าชิ้นนี้อยู่ในตะกร้าแล้ว"); return; }
   if (p.sell_price <= 0) { alert("กรุณากำหนดราคาขายในหน้าหลังร้านก่อน"); return; }
-  cart.push({ id: p.id, code: p.code, name: p.name, buy_price: p.buy_price, sell_price: p.sell_price });
+
+  const stockQty = getQty(p);
+  const existing = cart.find(c => c.id === p.id);
+  if (existing) {
+    if (existing.qty + addQty > stockQty) {
+      alert(`สต๊อกไม่พอ (มี ${stockQty} ชิ้น)`); return;
+    }
+    existing.qty += addQty;
+  } else {
+    if (addQty > stockQty) {
+      alert(`สต๊อกไม่พอ (มี ${stockQty} ชิ้น)`); return;
+    }
+    cart.push({ id: p.id, code: p.code, name: p.name, buy_price: p.buy_price, sell_price: p.sell_price, qty: addQty, max_qty: stockQty });
+  }
+  renderCart();
+}
+function updateCartQty(id, val) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  const p = db.products.find(x => x.id === id);
+  const maxQ = p ? getQty(p) : item.max_qty;
+  const n = Math.max(1, parseInt(val || "1", 10));
+  if (n > maxQ) {
+    alert(`สต๊อกมีทั้งหมด ${maxQ} ชิ้น`);
+    item.qty = maxQ;
+  } else {
+    item.qty = n;
+  }
   renderCart();
 }
 function removeCartItem(id) {
@@ -690,10 +772,13 @@ function removeCartItem(id) {
 function renderCart() {
   let total = 0;
   document.getElementById("cart-tbody").innerHTML = cart.map(x => {
-    total += x.sell_price;
+    const lineTotal = x.sell_price * x.qty;
+    const lineProfit = (x.sell_price - x.buy_price) * x.qty;
+    total += lineTotal;
     return `<tr>
-      <td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${money(x.buy_price)}</td>
-      <td>${money(x.sell_price)}</td><td>${money(x.sell_price - x.buy_price)}</td>
+      <td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${money(x.sell_price)}</td>
+      <td><input class="qty-input" type="number" min="1" value="${x.qty}" onchange="updateCartQty(${x.id}, this.value)"></td>
+      <td>${money(lineTotal)}</td><td>${money(lineProfit)}</td>
       <td><button class="btn btn-sm btn-danger" onclick="removeCartItem(${x.id})">ลบ</button></td>
     </tr>`;
   }).join("");
@@ -701,7 +786,13 @@ function renderCart() {
 }
 function checkout() {
   if (cart.length === 0) { alert("กรุณาเพิ่มสินค้าก่อน"); return; }
-  const total = cart.reduce((s, x) => s + x.sell_price, 0);
+  for (const item of cart) {
+    const p = db.products.find(x => x.id === item.id);
+    if (!p || getQty(p) < item.qty) {
+      alert(`สินค้า ${item.name} มีสต๊อกไม่พอ`); return;
+    }
+  }
+  const total = cart.reduce((s, x) => s + (x.sell_price * x.qty), 0);
   const paid = parseFloat(document.getElementById("sale-paid").value || "0");
   if (isNaN(paid) || paid < total) { alert(`รับเงินไม่พอ (ยอดรวม ${money(total)} บาท)`); return; }
   const custVal = document.getElementById("sale-customer").value;
@@ -715,12 +806,16 @@ function checkout() {
   const sale = {
     id: db.seq.sale, receipt_no, customer_id: custId,
     customer_name: custObj ? custObj.name : "ลูกค้าทั่วไป",
-    total, paid, change_amount, created_at, items: cart.slice()
+    total, paid, change_amount, created_at, items: cart.map(x => ({ ...x }))
   };
   db.sales.push(sale);
   cart.forEach(item => {
     const p = db.products.find(x => x.id === item.id);
-    if (p) { p.status = "ขายแล้ว"; p.sold_at = created_at; }
+    if (p) {
+      p.qty = Math.max(0, getQty(p) - item.qty);
+      p.status = p.qty > 0 ? "พร้อมขาย" : "ขายแล้ว";
+      p.sold_at = created_at;
+    }
   });
   saveDB(db);
   printSaleReceipt(sale);
@@ -730,7 +825,10 @@ function checkout() {
   refreshAll();
 }
 function printSaleReceipt(sale) {
-  const rows = sale.items.map(i => `<tr><td>${esc(i.name)}</td><td>${money(i.sell_price)}</td></tr>`).join("");
+  const rows = sale.items.map(i => {
+    const q = i.qty || 1;
+    return `<tr><td>${esc(i.name)} x${q}</td><td>${money(i.sell_price * q)}</td></tr>`;
+  }).join("");
   const w = window.open("", "_blank", "width=420,height=620");
   if (!w) { alert("เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาต Pop-up"); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${sale.receipt_no}</title>
@@ -784,12 +882,16 @@ function renderCustomers() {
 
 /* ---------- Reports & Backup ---------- */
 function renderSalesHistory() {
-  document.getElementById("sales-history-tbody").innerHTML = db.sales.slice().reverse().map(s => `
+  document.getElementById("sales-history-tbody").innerHTML = db.sales.slice().reverse().map(s => {
+    const qtySum = (s.items || []).reduce((a, i) => a + (i.qty || 1), 0);
+    return `
     <tr>
       <td>${esc(s.receipt_no)}</td><td>${s.created_at}</td><td>${esc(s.customer_name||"ลูกค้าทั่วไป")}</td>
+      <td style="text-align:center;">${qtySum}</td>
       <td>${money(s.total)}</td><td>${money(s.paid)}</td><td>${money(s.change_amount)}</td>
       <td><button class="btn btn-sm btn-secondary" onclick='printSaleReceiptById(${s.id})'>พิมพ์</button></td>
-    </tr>`).join("");
+    </tr>`;
+  }).join("");
 }
 function printSaleReceiptById(id) {
   const s = db.sales.find(x => x.id === id);
@@ -804,14 +906,14 @@ function downloadFile(filename, content, type) {
   URL.revokeObjectURL(a.href);
 }
 function exportStockCSV() {
-  const header = ["รหัสสินค้า","ชื่อสินค้า","ประเภท/ยี่ห้อ","สภาพ","ราคาทุน","ราคาขาย","สถานะ","บาร์โค้ด","วันที่รับเข้า","วันที่ขาย"];
-  const rows = db.products.map(p => [p.code,p.name,p.category,p.condition_text,p.buy_price,p.sell_price,p.status,p.barcode,p.created_at,p.sold_at]);
+  const header = ["รหัสสินค้า","ชื่อสินค้า","ประเภท/ยี่ห้อ","สภาพ","ราคาทุน","ราคาขาย","จำนวนคงเหลือ","สถานะ","บาร์โค้ด","วันที่รับเข้า","วันที่ขาย"];
+  const rows = db.products.map(p => [p.code,p.name,p.category,p.condition_text,p.buy_price,p.sell_price,getQty(p),p.status,p.barcode,p.created_at,p.sold_at]);
   const csv = "\uFEFF" + [header, ...rows].map(r => r.map(v => `"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n");
   downloadFile("stock_export.csv", csv, "text/csv;charset=utf-8");
 }
 function exportSalesCSV() {
   const header = ["เลขที่ใบเสร็จ","วันที่","ลูกค้า","ยอดรวม","รับเงิน","เงินทอน","รายการสินค้า"];
-  const rows = db.sales.map(s => [s.receipt_no,s.created_at,s.customer_name,s.total,s.paid,s.change_amount,(s.items||[]).map(i=>i.name).join("; ")]);
+  const rows = db.sales.map(s => [s.receipt_no,s.created_at,s.customer_name,s.total,s.paid,s.change_amount,(s.items||[]).map(i=>`${i.name} x${i.qty||1}`).join("; ")]);
   const csv = "\uFEFF" + [header, ...rows].map(r => r.map(v => `"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n");
   downloadFile("sales_export.csv", csv, "text/csv;charset=utf-8");
 }
@@ -826,6 +928,7 @@ function importBackupJSON(e) {
     try {
       const parsed = JSON.parse(String(reader.result));
       if (!parsed || !Array.isArray(parsed.products)) throw new Error("รูปแบบไฟล์ไม่ถูกต้อง");
+      parsed.products.forEach(p => { if (typeof p.qty !== "number") p.qty = (p.status === "ขายแล้ว" ? 0 : 1); });
       if (confirm("นำเข้าข้อมูลจะแทนที่ข้อมูลเดิมในเครื่องนี้ ยืนยันหรือไม่?")) {
         db = parsed; saveDB(db); refreshAll(); alert("นำเข้าข้อมูลสำเร็จ");
       }
@@ -838,11 +941,13 @@ function importBackupJSON(e) {
 /* ---------- Dashboard ---------- */
 function refreshDashboard() {
   const today = nowText().slice(0, 10);
-  const stockCount = db.products.filter(p => p.status === "พร้อมขาย").length;
+  const stockCount = db.products.reduce((a, p) => a + getQty(p), 0);
   const todaySales = db.sales.filter(s => s.created_at.slice(0, 10) === today);
   const salesSum = todaySales.reduce((a, s) => a + Number(s.total||0), 0);
-  const profitSum = todaySales.reduce((a, s) => a + (s.items||[]).reduce((b, i) => b + (i.sell_price - i.buy_price), 0), 0);
-  const buysSum = db.products.filter(p => p.created_at.slice(0, 10) === today).reduce((a, p) => a + Number(p.buy_price||0), 0);
+  const profitSum = todaySales.reduce((a, s) => a + (s.items||[]).reduce((b, i) => b + ((i.sell_price - i.buy_price) * (i.qty || 1)), 0), 0);
+  const buysSum = (db.purchases && db.purchases.length)
+    ? db.purchases.filter(p => p.created_at.slice(0, 10) === today).reduce((a, p) => a + Number(p.total||0), 0)
+    : db.products.filter(p => p.created_at.slice(0, 10) === today).reduce((a, p) => a + (Number(p.buy_price||0) * getQty(p)), 0);
 
   document.getElementById("stat-stock").textContent = `${stockCount.toLocaleString("th-TH")} ชิ้น`;
   document.getElementById("stat-sales").textContent = `${money(salesSum)} บาท`;
